@@ -117,6 +117,22 @@ st.markdown(
         -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20%, #000 100%);
         mask-image: linear-gradient(to right, transparent 0%, #000 20%, #000 100%);
     }
+    .kku-story-intro { margin: .15rem 0 1rem; }
+    .kku-story-intro h3 { margin: 0 0 .3rem; }
+    .kku-story-intro p { color: var(--sub); font-size: .88rem; line-height: 1.55; margin: 0; }
+    .kku-level-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .65rem; }
+    .kku-level-card {
+        overflow: hidden; border-radius: 18px; padding: .38rem .38rem .7rem;
+        background: linear-gradient(155deg, #111a10 0%, #1d2b18 100%);
+        border: 1px solid rgba(132,171,84,.22); box-shadow: 0 10px 24px rgba(24,37,19,.10);
+    }
+    .kku-level-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
+    .kku-level-card b { display: block; color: #eef7dd; font-size: .8rem; text-align: center; margin-top: .5rem; }
+    .kku-level-card span { display: block; color: #a9bf95; font-size: .68rem; text-align: center; margin-top: .15rem; }
+    .kku-profile-poster {
+        display: block; width: min(100%, 720px); margin: .35rem auto 0; border-radius: 22px;
+        box-shadow: 0 15px 40px rgba(38,72,30,.12); border: 1px solid #dce9cd;
+    }
     .hero { max-width: 980px; margin: .2rem 0 .85rem; }
     .hero h1 { font-size: 2.45rem; line-height: 1.18; margin: .55rem 0 .72rem; letter-spacing: -.045em; }
     .hero h1 span { color: var(--ink); }
@@ -256,6 +272,8 @@ st.markdown(
             mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 100%);
             object-position: center 36%;
         }
+        .kku-level-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+        .kku-level-card:last-child { grid-column: 1 / -1; width: calc(50% - .33rem); justify-self: center; }
         .hero { margin-bottom: .8rem; }
         .hero h1 { font-size: 2rem; line-height: 1.22; margin: .5rem 0 .68rem; }
         .lead { font-size: .94rem; line-height: 1.6; }
@@ -628,6 +646,41 @@ def render_profile_controls(opportunities: pd.DataFrame) -> None:
         )
 
 
+def render_kku_story() -> None:
+    story_dir = ROOT / "assets" / "kku_story"
+    levels = [
+        ("첫싹꾸", "처음이라 서툴지만 시작했어요", story_dir / "kku-level-1.png", "image/png"),
+        ("모아꾸", "작은 돈을 꾸준히 모아요", story_dir / "kku-level-2.jpg", "image/jpeg"),
+        ("배우꾸", "금융과 자산을 배워가요", story_dir / "kku-level-3.jpg", "image/jpeg"),
+        ("이루꾸", "목표를 이루며 자신감을 얻어요", story_dir / "kku-level-4.jpg", "image/jpeg"),
+        ("빛나꾸", "나만의 계획으로 새 목표에 도전해요", story_dir / "kku-level-5.jpg", "image/jpeg"),
+    ]
+    with st.expander("🌱 꾸의 성장 이야기 · 캐릭터 소개"):
+        growth_tab, profile_tab = st.tabs(["성장 단계", "꾸 프로필"])
+        with growth_tab:
+            st.markdown(
+                '<div class="kku-story-intro"><h3>조금씩 모으고 배우며 성장하는 꾸</h3>'
+                '<p>자꾸에서 기회를 찾고 목표를 채워가는 과정을 다섯 단계로 표현했습니다.</p></div>',
+                unsafe_allow_html=True,
+            )
+            cards = []
+            for name, description, path, mime_type in levels:
+                uri = image_data_uri(path, mime_type)
+                cards.append(
+                    f'<div class="kku-level-card"><img src="{uri}" alt="{name}">'
+                    f'<b>{name}</b><span>{description}</span></div>'
+                )
+            st.markdown(f'<div class="kku-level-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
+        with profile_tab:
+            profile_uri = image_data_uri(story_dir / "kku-profile.jpg", "image/jpeg")
+            st.markdown(
+                '<div class="kku-story-intro"><h3>자꾸자꾸 성장하는 초록 친구, 꾸</h3>'
+                '<p>대학생의 첫 금융 습관과 목표 달성을 함께하는 자꾸의 마스코트입니다.</p></div>'
+                f'<img class="kku-profile-poster" src="{profile_uri}" alt="꾸 캐릭터 프로필">',
+                unsafe_allow_html=True,
+            )
+
+
 def render_home(ranked: pd.DataFrame, alternatives: pd.DataFrame) -> None:
     eligible = ranked[ranked["eligible"]]
     noncompetitive = eligible[eligible["competition"] != "경쟁형"]
@@ -746,6 +799,8 @@ def render_home(ranked: pd.DataFrame, alternatives: pd.DataFrame) -> None:
             unsafe_allow_html=True,
         )
         st.button("자꾸봐 둘러보기", key="home-market", width="stretch", on_click=go_to, args=("대체자산",))
+
+    render_kku_story()
 
 
 def render_opportunity_list(ranked: pd.DataFrame) -> None:
