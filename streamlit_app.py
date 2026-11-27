@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import json
 from datetime import date
 from html import escape
@@ -22,6 +23,13 @@ from services.recommendation import filter_opportunities, rank_opportunities, re
 
 ROOT = Path(__file__).parent
 DATA_DIR = ROOT / "data"
+
+
+def image_data_uri(path: Path, mime_type: str) -> str:
+    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+    return f"data:{mime_type};base64,{encoded}"
+
+
 NAV_ITEMS = ["홈", "경제기회", "목표계획", "대체자산", "관심목록"]
 NAV_LABELS = {
     "홈": "홈",
@@ -52,7 +60,9 @@ st.markdown(
         --red: #f04452;
     }
     .stApp { background: #ffffff; color: var(--ink); }
-    .block-container { max-width: 1120px; padding: 1.35rem 1.5rem 4.5rem; }
+    .block-container, [data-testid="stAppViewBlockContainer"] {
+        max-width: 1120px; padding: 1rem 1.5rem 4.5rem;
+    }
     [data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"],
     [data-testid="stStatusWidget"], #MainMenu, footer { display: none !important; }
     .stAppViewContainer > .main { padding-top: 0 !important; }
@@ -62,16 +72,14 @@ st.markdown(
     h2 { font-size: 1.55rem !important; }
     h3 { font-size: 1.08rem !important; }
     p { color: var(--ink); }
-    .brand { display: flex; align-items: center; gap: .7rem; min-height: 42px; }
-    .brand-mark {
-        width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
-        background: var(--blue); color: #fff; font-weight: 800; font-size: .9rem;
+    .brand-banner-wrap { width: 100%; max-width: 350px; }
+    .brand-banner {
+        display: block; width: 100%; border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(45, 84, 31, .08);
     }
-    .brand-name { color: var(--ink); font-size: .98rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
-    .brand-sub { color: var(--sub); font-size: .72rem; line-height: 1.35; margin-top: .12rem; }
-    div[role="radiogroup"] { gap: .25rem; justify-content: flex-end; }
+    div[role="radiogroup"] { gap: .1rem; justify-content: flex-end; }
     div[role="radiogroup"] label {
-        background: transparent; padding: .5rem .68rem; border-radius: 10px;
+        background: transparent; padding: .48rem .62rem; border-radius: 10px;
         transition: background .15s ease;
     }
     div[role="radiogroup"] label:hover { background: var(--surface); }
@@ -79,12 +87,12 @@ st.markdown(
     div[role="radiogroup"] label:has(input:checked) p { color: #fff !important; }
     div[role="radiogroup"] [data-testid="stMarkdownContainer"] p { font-size: .9rem; font-weight: 700; }
     [data-testid="stRadioOption"] > div > div:first-child { display: none !important; }
-    .top-divider { height: 1px; background: var(--line); margin: .6rem 0 2.8rem; }
-    .hero { max-width: 880px; margin-bottom: 1.1rem; }
-    .hero h1 { font-size: 2.65rem; line-height: 1.24; margin: .75rem 0 .85rem; letter-spacing: -.055em; }
+    .top-divider { height: 1px; background: var(--line); margin: .45rem 0 1.85rem; }
+    .hero { max-width: 980px; margin: .2rem 0 .85rem; }
+    .hero h1 { font-size: 2.45rem; line-height: 1.18; margin: .55rem 0 .72rem; letter-spacing: -.045em; }
     .hero h1 span { color: var(--ink); }
     .eyebrow { color: var(--blue); font-size: .78rem; font-weight: 800; letter-spacing: .08em; }
-    .lead { color: var(--sub); font-size: 1.02rem; line-height: 1.65; max-width: 760px; margin-top: -.2rem; }
+    .lead { color: var(--sub); font-size: 1rem; line-height: 1.58; max-width: 920px; margin: 0; }
     .demo-note {
         display: inline-flex; align-items: center; gap: .45rem; color: var(--sub);
         background: var(--surface); border-radius: 999px; padding: .42rem .72rem;
@@ -203,13 +211,13 @@ st.markdown(
     [data-testid="stNumberInput"], [data-baseweb="select"] { border-radius: 12px; }
     [data-testid="stVegaLiteChart"] { margin-top: -.4rem; }
     @media (max-width: 760px) {
-        .block-container { padding: .9rem 1rem 3.5rem; }
+        .block-container, [data-testid="stAppViewBlockContainer"] { padding: .75rem 1rem 3.5rem; }
         h1 { font-size: 1.85rem !important; }
-        .brand { margin-bottom: .35rem; }
-        .brand-sub { display: none; }
-        .top-divider { margin: .65rem 0 1.8rem; }
+        .brand-banner-wrap { max-width: 180px; }
+        .brand-banner { border-radius: 12px; }
+        .top-divider { margin: .55rem 0 1.45rem; }
         .hero { margin-bottom: .8rem; }
-        .hero h1 { font-size: 2rem; line-height: 1.28; margin: .65rem 0 .75rem; }
+        .hero h1 { font-size: 2rem; line-height: 1.22; margin: .5rem 0 .68rem; }
         .lead { font-size: .94rem; line-height: 1.6; }
         .summary-grid { grid-template-columns: 1fr; }
         .quick-plan { padding: 1.3rem; border-radius: 20px; }
@@ -536,15 +544,11 @@ def render_opportunity_row(row: pd.Series, *, prefix: str, show_actions: bool = 
 
 
 def render_header() -> str:
-    brand, navigation = st.columns([.46, 1.54], vertical_alignment="center")
+    brand, navigation = st.columns([.68, 1.32], gap="large", vertical_alignment="center")
     with brand:
+        banner_uri = image_data_uri(ROOT / "assets" / "jakku-brand-banner.jpg", "image/jpeg")
         st.markdown(
-            """
-            <div class="brand">
-              <div class="brand-mark">꾸</div>
-              <div><div class="brand-name">자꾸</div><div class="brand-sub">대학생 맞춤 자산 다이어리</div></div>
-            </div>
-            """,
+            f'<div class="brand-banner-wrap"><img class="brand-banner" src="{banner_uri}" alt="자꾸 · 자산을 꾸준히"></div>',
             unsafe_allow_html=True,
         )
     with navigation:
@@ -587,16 +591,12 @@ def render_profile_controls(opportunities: pd.DataFrame) -> None:
 def render_home(ranked: pd.DataFrame, alternatives: pd.DataFrame) -> None:
     eligible = ranked[ranked["eligible"]]
     noncompetitive = eligible[eligible["competition"] != "경쟁형"]
-    hero, mascot = st.columns([3.3, 1], gap="large", vertical_alignment="center")
-    with hero:
-        st.markdown(
-            '<div class="hero"><div class="eyebrow">작은 기회를 자산으로</div>'
-            '<h1>자꾸 모으면,<br><span>목표에 더 가까워져요</span></h1>'
-            '<div class="lead">내 조건에 맞는 장학·근로·공모전을 찾고, 가진 돈과 목표를 입력하면 필요한 월 저축액이 바로 달라지는 대학생 자산 다이어리입니다.</div></div>',
-            unsafe_allow_html=True,
-        )
-    with mascot:
-        st.image(str(ROOT / "assets" / "jakku-kku.png"), width=170)
+    st.markdown(
+        '<div class="hero"><div class="eyebrow">작은 기회를 자산으로</div>'
+        '<h1>자꾸 모으면,<br><span>목표에 더 가까워져요</span></h1>'
+        '<div class="lead">내 조건에 맞는 장학·근로·공모전을 찾고, 가진 돈과 목표를 입력하면 필요한 월 저축액이 바로 달라지는 대학생 자산 다이어리입니다.</div></div>',
+        unsafe_allow_html=True,
+    )
     quick_candidates = noncompetitive[
         (noncompetitive["amount_max"] > 0)
         | noncompetitive["amount_note"].fillna("").str.contains("시급")
