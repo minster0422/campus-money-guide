@@ -72,11 +72,14 @@ st.markdown(
     h2 { font-size: 1.55rem !important; }
     h3 { font-size: 1.08rem !important; }
     p { color: var(--ink); }
-    .brand-banner-wrap { width: 100%; max-width: 350px; }
-    .brand-banner {
-        display: block; width: 100%; border-radius: 16px;
-        box-shadow: 0 8px 24px rgba(45, 84, 31, .08);
+    .nav-brand { display: flex; align-items: center; gap: .65rem; min-height: 44px; }
+    .nav-brand-mark {
+        width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center;
+        background: var(--blue); color: #fff; font-size: .92rem; font-weight: 900;
+        box-shadow: 0 7px 18px rgba(47,122,50,.16);
     }
+    .nav-brand-copy strong { display: block; font-size: 1.05rem; letter-spacing: -.035em; }
+    .nav-brand-copy span { display: block; color: var(--sub); font-size: .72rem; margin-top: .05rem; }
     div[role="radiogroup"] { gap: .1rem; justify-content: flex-end; }
     div[role="radiogroup"] label {
         background: transparent; padding: .48rem .62rem; border-radius: 10px;
@@ -87,7 +90,33 @@ st.markdown(
     div[role="radiogroup"] label:has(input:checked) p { color: #fff !important; }
     div[role="radiogroup"] [data-testid="stMarkdownContainer"] p { font-size: .9rem; font-weight: 700; }
     [data-testid="stRadioOption"] > div > div:first-child { display: none !important; }
-    .top-divider { height: 1px; background: var(--line); margin: .45rem 0 1.85rem; }
+    .top-divider { height: 1px; background: var(--line); margin: .55rem 0 1.25rem; }
+    .brand-hero {
+        display: grid; grid-template-columns: 1.2fr .8fr; overflow: hidden;
+        min-height: 350px; margin: 0 0 1.25rem; border-radius: 30px;
+        background: linear-gradient(135deg, #eef8dc 0%, #f8fbef 58%, #f3f9e6 100%);
+        box-shadow: inset 0 0 0 1px rgba(84,126,48,.08);
+    }
+    .brand-hero-copy { position: relative; z-index: 1; align-self: center; padding: 2.4rem 0 2.4rem 2.6rem; }
+    .brand-hero-copy .eyebrow { color: #397c2f; }
+    .brand-hero h1 {
+        color: #173b22; font-size: 2.55rem !important; line-height: 1.18 !important;
+        letter-spacing: -.052em; margin: .65rem 0 .8rem;
+    }
+    .brand-hero p { color: #58705d; font-size: 1rem; line-height: 1.62; max-width: 570px; margin: 0; }
+    .hero-flow { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.25rem; }
+    .hero-flow span {
+        display: inline-flex; align-items: center; min-height: 34px; padding: .35rem .7rem;
+        border-radius: 999px; background: rgba(255,255,255,.72); color: #35633a;
+        border: 1px solid rgba(73,119,51,.12); font-size: .76rem; font-weight: 800;
+    }
+    .brand-hero-art { min-width: 0; min-height: 350px; }
+    .brand-hero-art img {
+        display: block; width: 100%; height: 100%; object-fit: cover; object-position: center;
+        mix-blend-mode: multiply;
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20%, #000 100%);
+        mask-image: linear-gradient(to right, transparent 0%, #000 20%, #000 100%);
+    }
     .hero { max-width: 980px; margin: .2rem 0 .85rem; }
     .hero h1 { font-size: 2.45rem; line-height: 1.18; margin: .55rem 0 .72rem; letter-spacing: -.045em; }
     .hero h1 span { color: var(--ink); }
@@ -109,7 +138,7 @@ st.markdown(
     .summary-stat b { font-size: 1.18rem; letter-spacing: -.03em; }
     .quick-plan {
         background: linear-gradient(135deg, #245c2a 0%, #2f7a32 58%, #62a33d 100%);
-        color: #fff; border-radius: 26px; padding: 1.8rem 2rem 1.6rem; margin: 1.35rem 0 .65rem;
+        color: #fff; border-radius: 26px; padding: 1.8rem 2rem 1.6rem; margin: .2rem 0 .65rem;
     }
     .quick-plan .eyebrow { color: #e7f4dc; }
     .quick-plan h2 { color: #fff; font-size: 1.75rem !important; line-height: 1.35; margin: .45rem 0 1.25rem; }
@@ -213,9 +242,20 @@ st.markdown(
     @media (max-width: 760px) {
         .block-container, [data-testid="stAppViewBlockContainer"] { padding: .75rem 1rem 3.5rem; }
         h1 { font-size: 1.85rem !important; }
-        .brand-banner-wrap { max-width: 180px; }
-        .brand-banner { border-radius: 12px; }
-        .top-divider { margin: .55rem 0 1.45rem; }
+        .nav-brand-copy span { display: none; }
+        .top-divider { margin: .55rem 0 1rem; }
+        .brand-hero { grid-template-columns: 1fr; border-radius: 22px; min-height: 0; }
+        .brand-hero-copy { padding: 1.5rem 1.35rem 1.25rem; }
+        .brand-hero h1 { font-size: 2rem !important; line-height: 1.2 !important; margin: .5rem 0 .7rem; }
+        .brand-hero p { font-size: .92rem; line-height: 1.58; }
+        .hero-flow { gap: .35rem; margin-top: .95rem; }
+        .hero-flow span { min-height: 31px; padding: .3rem .58rem; font-size: .7rem; }
+        .brand-hero-art { min-height: 235px; max-height: 235px; }
+        .brand-hero-art img {
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 100%);
+            object-position: center 36%;
+        }
         .hero { margin-bottom: .8rem; }
         .hero h1 { font-size: 2rem; line-height: 1.22; margin: .5rem 0 .68rem; }
         .lead { font-size: .94rem; line-height: 1.6; }
@@ -544,11 +584,11 @@ def render_opportunity_row(row: pd.Series, *, prefix: str, show_actions: bool = 
 
 
 def render_header() -> str:
-    brand, navigation = st.columns([.68, 1.32], gap="large", vertical_alignment="center")
+    brand, navigation = st.columns([.42, 1.58], vertical_alignment="center")
     with brand:
-        banner_uri = image_data_uri(ROOT / "assets" / "jakku-brand-banner.jpg", "image/jpeg")
         st.markdown(
-            f'<div class="brand-banner-wrap"><img class="brand-banner" src="{banner_uri}" alt="자꾸 · 자산을 꾸준히"></div>',
+            '<div class="nav-brand"><div class="nav-brand-mark">꾸</div>'
+            '<div class="nav-brand-copy"><strong>자꾸</strong><span>대학생 맞춤 자산 다이어리</span></div></div>',
             unsafe_allow_html=True,
         )
     with navigation:
@@ -591,10 +631,14 @@ def render_profile_controls(opportunities: pd.DataFrame) -> None:
 def render_home(ranked: pd.DataFrame, alternatives: pd.DataFrame) -> None:
     eligible = ranked[ranked["eligible"]]
     noncompetitive = eligible[eligible["competition"] != "경쟁형"]
+    mascot_uri = image_data_uri(ROOT / "assets" / "jakku-hero-mascot.jpg", "image/jpeg")
     st.markdown(
-        '<div class="hero"><div class="eyebrow">작은 기회를 자산으로</div>'
-        '<h1>자꾸 모으면,<br><span>목표에 더 가까워져요</span></h1>'
-        '<div class="lead">내 조건에 맞는 장학·근로·공모전을 찾고, 가진 돈과 목표를 입력하면 필요한 월 저축액이 바로 달라지는 대학생 자산 다이어리입니다.</div></div>',
+        f'<div class="brand-hero"><div class="brand-hero-copy">'
+        '<div class="eyebrow">대학생 맞춤 자산 다이어리</div>'
+        '<h1>작은 기회도 자꾸 모으면,<br>내 자산이 되니까</h1>'
+        '<p>내 조건에 맞는 장학·근로·공모전을 찾고, 가진 돈과 목표를 입력하면 앞으로 필요한 저축 계획이 바로 달라집니다.</p>'
+        '<div class="hero-flow"><span>기회를 찾고</span><span>목표를 세우고</span><span>시세를 확인해요</span></div>'
+        f'</div><div class="brand-hero-art"><img src="{mascot_uri}" alt="자꾸 캐릭터 꾸"></div></div>',
         unsafe_allow_html=True,
     )
     quick_candidates = noncompetitive[
