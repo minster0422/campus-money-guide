@@ -25,15 +25,15 @@ DATA_DIR = ROOT / "data"
 NAV_ITEMS = ["홈", "경제기회", "목표계획", "대체자산", "관심목록"]
 NAV_LABELS = {
     "홈": "홈",
-    "경제기회": "1. 기회찾기",
-    "목표계획": "2. 목표플랜",
-    "대체자산": "3. 자산탐색",
-    "관심목록": "관심목록",
+    "경제기회": "자꾸찾아",
+    "목표계획": "자꾸모아",
+    "대체자산": "자꾸봐",
+    "관심목록": "자꾸담아",
 }
 
 st.set_page_config(
-    page_title="Campus Money Guide",
-    page_icon="💸",
+    page_title="자꾸 | 대학생 맞춤 자산 다이어리",
+    page_icon="🌱",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -44,8 +44,8 @@ st.markdown(
     :root {
         --ink: #191f28;
         --sub: #6b7684;
-        --blue: #3182f6;
-        --blue-soft: #eaf3ff;
+        --blue: #2f7a32;
+        --blue-soft: #eff8e9;
         --surface: #f2f4f6;
         --line: #e5e8eb;
         --green: #00a77b;
@@ -91,7 +91,7 @@ st.markdown(
         font-size: .76rem; margin: .3rem 0 1.1rem;
     }
     .home-summary {
-        background: linear-gradient(135deg, #edf5ff 0%, #f5f8ff 55%, #f3fbf8 100%);
+        background: linear-gradient(135deg, #f2f9e8 0%, #f8fbf3 55%, #f3fbf8 100%);
         border-radius: 26px; padding: 1.85rem 2rem; margin: 1.5rem 0 1.7rem;
     }
     .home-summary h2 { font-size: 1.65rem !important; margin: .35rem 0 1.4rem; }
@@ -100,16 +100,16 @@ st.markdown(
     .summary-stat span { color: var(--sub); font-size: .76rem; display: block; margin-bottom: .3rem; }
     .summary-stat b { font-size: 1.18rem; letter-spacing: -.03em; }
     .quick-plan {
-        background: linear-gradient(135deg, #1769e0 0%, #3182f6 58%, #4b96ff 100%);
+        background: linear-gradient(135deg, #245c2a 0%, #2f7a32 58%, #62a33d 100%);
         color: #fff; border-radius: 26px; padding: 1.8rem 2rem 1.6rem; margin: 1.35rem 0 .65rem;
     }
-    .quick-plan .eyebrow { color: #d9eaff; }
+    .quick-plan .eyebrow { color: #e7f4dc; }
     .quick-plan h2 { color: #fff; font-size: 1.75rem !important; line-height: 1.35; margin: .45rem 0 1.25rem; }
     .quick-plan-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .65rem; }
     .quick-plan-step { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.18); border-radius: 16px; padding: 1rem; }
-    .quick-plan-step span { color: #d9eaff; display: block; font-size: .74rem; margin-bottom: .35rem; }
+    .quick-plan-step span { color: #e7f4dc; display: block; font-size: .74rem; margin-bottom: .35rem; }
     .quick-plan-step b { color: #fff; display: block; font-size: 1.12rem; letter-spacing: -.03em; }
-    .quick-plan-note { color: #eaf3ff; font-size: .76rem; line-height: 1.5; margin-top: .9rem; }
+    .quick-plan-note { color: #edf8e5; font-size: .76rem; line-height: 1.5; margin-top: .9rem; }
     .section-head { margin-top: 2.65rem; margin-bottom: .8rem; }
     .section-head h2 { margin: .25rem 0 .2rem; }
     .section-head p { color: var(--sub); margin: 0; font-size: .9rem; }
@@ -152,11 +152,11 @@ st.markdown(
     .impact-card p { color: var(--sub); font-size: .82rem; margin: .35rem 0 0; }
     .scenario-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .7rem; margin: 1rem 0 .75rem; }
     .scenario-card { border: 1px solid var(--line); border-radius: 18px; padding: 1.1rem; background: #fff; }
-    .scenario-card.active { border-color: #b9d6ff; background: var(--blue-soft); }
+    .scenario-card.active { border-color: #b9d7a5; background: var(--blue-soft); }
     .scenario-card .label { color: var(--sub); font-size: .78rem; }
     .scenario-card .amount { font-size: 1.38rem; font-weight: 800; letter-spacing: -.04em; margin: .32rem 0; }
     .scenario-card .desc { color: var(--sub); font-size: .78rem; line-height: 1.5; }
-    .scenario-impact { color: #1769e0; font-size: .9rem; font-weight: 800; margin: .35rem 0 1rem; }
+    .scenario-impact { color: #2f7a32; font-size: .9rem; font-weight: 800; margin: .35rem 0 1rem; }
     .path-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .65rem; margin-top: 1rem; }
     .path-step { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1rem; }
     .path-step span { color: var(--sub); display: block; font-size: .74rem; margin-bottom: .35rem; }
@@ -178,7 +178,7 @@ st.markdown(
     .asset-thumb-placeholder { color: var(--sub); font-size: 1.5rem; }
     .asset-card-image {
         max-width: 260px; margin: .4rem auto 1rem; padding: .8rem;
-        border-radius: 22px; background: linear-gradient(145deg, #f5f8fc, #eaf3ff);
+        border-radius: 22px; background: linear-gradient(145deg, #f8fbf3, #eff8e9);
         box-shadow: 0 14px 36px rgba(25,31,40,.10);
     }
     .asset-card-image img { width: 100%; display: block; border-radius: 14px; }
@@ -536,13 +536,13 @@ def render_opportunity_row(row: pd.Series, *, prefix: str, show_actions: bool = 
 
 
 def render_header() -> str:
-    brand, navigation = st.columns([.42, 1.58], vertical_alignment="center")
+    brand, navigation = st.columns([.46, 1.54], vertical_alignment="center")
     with brand:
         st.markdown(
             """
             <div class="brand">
-              <div class="brand-mark">CM</div>
-              <div><div class="brand-name">Campus Money</div><div class="brand-sub">대학생 경제기회 가이드</div></div>
+              <div class="brand-mark">꾸</div>
+              <div><div class="brand-name">자꾸</div><div class="brand-sub">대학생 맞춤 자산 다이어리</div></div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -587,12 +587,16 @@ def render_profile_controls(opportunities: pd.DataFrame) -> None:
 def render_home(ranked: pd.DataFrame, alternatives: pd.DataFrame) -> None:
     eligible = ranked[ranked["eligible"]]
     noncompetitive = eligible[eligible["competition"] != "경쟁형"]
-    st.markdown(
-        '<div class="hero"><div class="eyebrow">FOR YOUR CAMPUS LIFE</div>'
-        '<h1>받을 수 있는 돈을 찾고,<br><span>부족한 금액만 저축하세요</span></h1>'
-        '<div class="lead">내 조건에 맞는 장학·근로·공모전을 찾고, 목표금액까지 필요한 월 저축액을 바로 계산합니다.</div></div>',
-        unsafe_allow_html=True,
-    )
+    hero, mascot = st.columns([3.3, 1], gap="large", vertical_alignment="center")
+    with hero:
+        st.markdown(
+            '<div class="hero"><div class="eyebrow">작은 기회를 자산으로</div>'
+            '<h1>자꾸 모으면,<br><span>목표에 더 가까워져요</span></h1>'
+            '<div class="lead">내 조건에 맞는 장학·근로·공모전을 찾고, 가진 돈과 목표를 입력하면 필요한 월 저축액이 바로 달라지는 대학생 자산 다이어리입니다.</div></div>',
+            unsafe_allow_html=True,
+        )
+    with mascot:
+        st.image(str(ROOT / "assets" / "jakku-kku.png"), width=170)
     quick_candidates = noncompetitive[
         (noncompetitive["amount_max"] > 0)
         | noncompetitive["amount_note"].fillna("").str.contains("시급")
@@ -664,7 +668,7 @@ def render_home(ranked: pd.DataFrame, alternatives: pd.DataFrame) -> None:
     render_section_head("RECOMMENDED", "지금 확인할 경제기회", "내 조건과 마감일을 함께 반영한 추천입니다.")
     for _, row in eligible.head(3).iterrows():
         render_opportunity_row(row, prefix="home")
-    st.button("경제기회 전체 보기", width="stretch", on_click=go_to, args=("경제기회",))
+    st.button("자꾸찾아 전체 보기", width="stretch", on_click=go_to, args=("경제기회",))
 
     render_section_head("NEXT STEP", "모은 돈의 다음 경로", "목표가 있다면 계획하고, 관심이 있다면 시장을 탐색하세요.")
     goal_col, market_col = st.columns(2, gap="large")
@@ -684,7 +688,7 @@ def render_home(ranked: pd.DataFrame, alternatives: pd.DataFrame) -> None:
             """,
             unsafe_allow_html=True,
         )
-        st.button("목표계획 열기", key="home-goal", type="primary", width="stretch", on_click=go_to, args=("목표계획",))
+        st.button("자꾸모아 열기", key="home-goal", type="primary", width="stretch", on_click=go_to, args=("목표계획",))
     with market_col:
         market = market_snapshot_summary(alternatives)
         st.markdown(
@@ -697,12 +701,12 @@ def render_home(ranked: pd.DataFrame, alternatives: pd.DataFrame) -> None:
             """,
             unsafe_allow_html=True,
         )
-        st.button("대체자산 둘러보기", key="home-market", width="stretch", on_click=go_to, args=("대체자산",))
+        st.button("자꾸봐 둘러보기", key="home-market", width="stretch", on_click=go_to, args=("대체자산",))
 
 
 def render_opportunity_list(ranked: pd.DataFrame) -> None:
     st.markdown(
-        '<div class="hero"><div class="eyebrow">OPPORTUNITY FINDER</div>'
+        '<div class="hero"><div class="eyebrow">자꾸찾아 · OPPORTUNITY</div>'
         '<h1>내 조건에 맞는<br><span>경제기회를 모아봤어요</span></h1>'
         '<div class="lead">장학금·근로·공모전·교내 활동을 마감일과 예상 혜택 기준으로 비교하세요.</div></div>',
         unsafe_allow_html=True,
@@ -895,7 +899,7 @@ def render_opportunity_detail(ranked: pd.DataFrame) -> None:
 
 
 def render_goal_plan(ranked: pd.DataFrame, opportunities: pd.DataFrame, savings: pd.DataFrame) -> None:
-    st.markdown('<div class="eyebrow">GOAL PLAN</div>', unsafe_allow_html=True)
+    st.markdown('<div class="eyebrow">자꾸모아 · GOAL PLAN</div>', unsafe_allow_html=True)
     st.title("기회를 목표금액으로 연결해보세요")
     st.markdown('<div class="lead">목표는 선택사항입니다. 경쟁형 상금은 확정 수입과 분리해서 계산합니다.</div>', unsafe_allow_html=True)
 
@@ -1146,7 +1150,7 @@ def render_goal_plan(ranked: pd.DataFrame, opportunities: pd.DataFrame, savings:
             st.markdown(
                 f"**{escape(clean_title(product['name']))}**  \n"
                 f"<span style='color:#6b7684;font-size:.8rem'>{escape(str(product['provider']))} · {term_label} · {monthly_label}</span>  \n"
-                f"<span style='color:#3182f6;font-size:.76rem'>{escape(' · '.join(fit_notes))}</span>  \n"
+                f"<span style='color:#2f7a32;font-size:.76rem'>{escape(' · '.join(fit_notes))}</span>  \n"
                 f"<span style='color:#4e5968;font-size:.76rem'>{escape(projection_text)}</span>",
                 unsafe_allow_html=True,
             )
@@ -1168,7 +1172,7 @@ def render_goal_plan(ranked: pd.DataFrame, opportunities: pd.DataFrame, savings:
 
 
 def render_asset_list(alternatives: pd.DataFrame) -> None:
-    st.markdown('<div class="eyebrow">ALTERNATIVE MARKET</div>', unsafe_allow_html=True)
+    st.markdown('<div class="eyebrow">자꾸봐 · ALTERNATIVE MARKET</div>', unsafe_allow_html=True)
     st.title("낯선 자산도, 가격 기준부터 정확하게")
     st.markdown('<div class="lead">레고·TCG·스니커즈·시계·와인의 공개 시장 데이터를 출처와 기준일을 붙여 비교합니다.</div>', unsafe_allow_html=True)
     st.markdown('<div class="demo-note">● 실제 공개 시세 스냅샷 · 원 통화 표시 · 매수 추천 아님</div>', unsafe_allow_html=True)
@@ -1321,7 +1325,7 @@ def render_asset_detail(alternatives: pd.DataFrame) -> None:
 
 
 def render_favorites(ranked: pd.DataFrame, alternatives: pd.DataFrame) -> None:
-    st.markdown('<div class="eyebrow">SAVED</div>', unsafe_allow_html=True)
+    st.markdown('<div class="eyebrow">자꾸담아 · SAVED</div>', unsafe_allow_html=True)
     st.title("다시 보고 싶은 기회와 자산")
     opportunity_tab, asset_tab = st.tabs(["경제기회", "대체자산"])
     with opportunity_tab:
@@ -1381,7 +1385,7 @@ elif page == "관심목록":
 with st.expander("프로젝트 소개와 데이터 안내"):
     st.write(
         "기존 자산관리 서비스가 이미 가진 돈을 어디에 넣을지 안내한다면, "
-        "Campus Money Guide는 대학생이 장학·근로·공모전으로 돈을 마련하는 단계부터 시작합니다."
+        "자꾸는 대학생이 장학·근로·공모전으로 돈을 마련하고 입력할 때마다 목표 계획을 갱신하는 단계부터 시작합니다."
     )
     st.caption("현재 MVP에서는 회원가입, 계좌 연동, 자동 매수, 투자수익 예측을 제공하지 않습니다.")
 
@@ -1392,6 +1396,6 @@ footer_source = (
     else f"데모 기준일 {date.today().isoformat()}"
 )
 st.markdown(
-    f'<div class="footer-note">Campus Money Guide · {escape(footer_source)} · 원문과 최신 조건을 반드시 확인하세요.</div>',
+    f'<div class="footer-note">자꾸 · 대학생 맞춤 자산 다이어리 · {escape(footer_source)} · 원문과 최신 조건을 반드시 확인하세요.</div>',
     unsafe_allow_html=True,
 )

@@ -1,2 +1,2 @@
-"""Business logic for the Campus Money Guide demo."""
+"""Business logic for the Jakku student asset diary demo."""
 
