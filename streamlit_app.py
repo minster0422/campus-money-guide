@@ -123,12 +123,12 @@ st.markdown(
     .kku-level-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .65rem; }
     .kku-level-card {
         overflow: hidden; border-radius: 18px; padding: .38rem .38rem .7rem;
-        background: linear-gradient(155deg, #111a10 0%, #1d2b18 100%);
-        border: 1px solid rgba(132,171,84,.22); box-shadow: 0 10px 24px rgba(24,37,19,.10);
+        background: linear-gradient(155deg, #ffffff 0%, #f6faef 100%);
+        border: 1px solid #dce9cd; box-shadow: 0 10px 24px rgba(38,72,30,.08);
     }
     .kku-level-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
-    .kku-level-card b { display: block; color: #eef7dd; font-size: .8rem; text-align: center; margin-top: .5rem; }
-    .kku-level-card span { display: block; color: #a9bf95; font-size: .68rem; text-align: center; margin-top: .15rem; }
+    .kku-level-card b { display: block; color: #263d20; font-size: .8rem; text-align: center; margin-top: .5rem; }
+    .kku-level-card span { display: block; color: #71806c; font-size: .68rem; text-align: center; margin-top: .15rem; }
     .kku-profile-poster {
         display: block; width: min(100%, 720px); margin: .35rem auto 0; border-radius: 22px;
         box-shadow: 0 15px 40px rgba(38,72,30,.12); border: 1px solid #dce9cd;
@@ -649,11 +649,11 @@ def render_profile_controls(opportunities: pd.DataFrame) -> None:
 def render_kku_story() -> None:
     story_dir = ROOT / "assets" / "kku_story"
     levels = [
-        ("첫싹꾸", "처음이라 서툴지만 시작했어요", story_dir / "kku-level-1.png", "image/png"),
-        ("모아꾸", "작은 돈을 꾸준히 모아요", story_dir / "kku-level-2.jpg", "image/jpeg"),
-        ("배우꾸", "금융과 자산을 배워가요", story_dir / "kku-level-3.jpg", "image/jpeg"),
-        ("이루꾸", "목표를 이루며 자신감을 얻어요", story_dir / "kku-level-4.jpg", "image/jpeg"),
-        ("빛나꾸", "나만의 계획으로 새 목표에 도전해요", story_dir / "kku-level-5.jpg", "image/jpeg"),
+        ("첫싹꾸", "처음이라 서툴지만 시작했어요", story_dir / "kku-level-1-unified.jpg", "image/jpeg"),
+        ("모아꾸", "작은 돈을 꾸준히 모아요", story_dir / "kku-level-2-unified.jpg", "image/jpeg"),
+        ("배우꾸", "금융과 자산을 배워가요", story_dir / "kku-level-3-unified.jpg", "image/jpeg"),
+        ("이루꾸", "목표를 이루며 자신감을 얻어요", story_dir / "kku-level-4-unified.jpg", "image/jpeg"),
+        ("빛나꾸", "나만의 계획으로 새 목표에 도전해요", story_dir / "kku-level-5-unified.jpg", "image/jpeg"),
     ]
     with st.expander("🌱 꾸의 성장 이야기 · 캐릭터 소개"):
         growth_tab, profile_tab = st.tabs(["성장 단계", "꾸 프로필"])
