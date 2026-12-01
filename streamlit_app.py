@@ -300,7 +300,7 @@ st.markdown(
 )
 
 
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=60)
 def load_data() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     opportunities = pd.read_csv(DATA_DIR / "opportunities.csv")
     savings = pd.read_csv(DATA_DIR / "savings.csv")
@@ -328,7 +328,7 @@ def live_card_price(lang: str, card_id: str):
     return fetch_card_price(lang, card_id)
 
 
-@st.cache_data
+@st.cache_data(ttl=60)
 def load_opportunity_meta() -> dict[str, object]:
     path = DATA_DIR / "opportunities_meta.json"
     if not path.exists():
