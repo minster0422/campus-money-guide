@@ -14,6 +14,8 @@ from services.sch_notices import fetch_opportunities, validate_output
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="순천향대학교 경제기회 공고를 수집합니다.")
     parser.add_argument("--pages", type=int, default=3, help="게시판별로 확인할 페이지 수")
     parser.add_argument("--dry-run", action="store_true", help="파일을 덮어쓰지 않고 결과만 확인")

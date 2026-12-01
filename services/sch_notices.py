@@ -82,6 +82,9 @@ EXCLUDE_KEYWORDS = (
     "선발 기준 안내",
     "채용공고",
     "방청 심사위원",
+    "당선작 안내",
+    "수상작 발표",
+    "선정 결과",
 )
 DEADLINE_LABELS = (
     "신청기간",
@@ -377,6 +380,7 @@ def fetch_opportunities(
     pages_per_board: int = 3,
     max_age_days: int = 90,
     unknown_deadline_max_age_days: int = 14,
+    closed_grace_days: int = 14,
     today: date | None = None,
     timeout: int = 20,
     session: requests.Session | None = None,
@@ -411,7 +415,7 @@ def fetch_opportunities(
             parse_detail_body(response.content.decode("utf-8", errors="replace")),
         )
         deadline = pd.to_datetime(item["deadline"], errors="coerce")
-        if pd.notna(deadline) and deadline.date() < today:
+        if pd.notna(deadline) and deadline.date() < today - timedelta(days=closed_grace_days):
             continue
         if pd.isna(deadline) and record["published"] < today - timedelta(days=unknown_deadline_max_age_days):
             continue
@@ -432,6 +436,7 @@ def fetch_opportunities(
         "school": "순천향대학교",
         "fetched_at": datetime.now().astimezone().isoformat(timespec="minutes"),
         "count": int(len(frame)),
+        "closed_grace_days": int(closed_grace_days),
         "sources": [{"name": board.name, "url": board.url} for board in BOARDS],
     }
     return frame, meta

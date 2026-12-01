@@ -50,6 +50,9 @@ class SchNoticeTests(unittest.TestCase):
     def test_excludes_unpaid_audience_recruitment(self):
         self.assertFalse(is_relevant_title("나눔실천 토론대회 방청 심사위원 모집"))
 
+    def test_excludes_contest_result_notice(self):
+        self.assertFalse(is_relevant_title("제1회 장애인식개선 공모전 당선작 안내"))
+
     def test_extracts_fixed_scholarship_range(self):
         low, high, note = extract_amount_info(
             "튜터링",

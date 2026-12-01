@@ -367,6 +367,7 @@ def init_state(opportunities: pd.DataFrame, alternatives: pd.DataFrame) -> None:
         "profile_interests": [],
         "target_amount": 1_500_000,
         "current_amount": 300_000,
+        "owned_asset_amount": 0,
         "remaining_months": 6,
         "work_hours_per_week": 6,
         "work_months": 2,
@@ -438,7 +439,7 @@ def deadline_label(value: object) -> str:
         return "오늘 마감"
     if days > 0:
         return f"D-{days}"
-    return "마감"
+    return f"마감됨 · {abs(days)}일 전"
 
 
 def region_requirement_label(row: pd.Series) -> str:
@@ -741,10 +742,11 @@ def render_home(ranked: pd.DataFrame, alternatives: pd.DataFrame) -> None:
             income_text = opportunity_amount(quick)
             assumption = "공고의 최소·최대 혜택 기준"
 
+        current_total = int(st.session_state.current_amount) + int(st.session_state.owned_asset_amount)
         quick_plan = calculate_goal_plan(
             pd.DataFrame([quick]),
             target_amount=int(st.session_state.target_amount),
-            current_amount=int(st.session_state.current_amount),
+            current_amount=current_total,
             remaining_months=int(st.session_state.remaining_months),
         )
         original_monthly = max(
@@ -795,7 +797,7 @@ def render_home(ranked: pd.DataFrame, alternatives: pd.DataFrame) -> None:
     render_section_head("NEXT STEP", "모은 돈의 다음 경로", "목표가 있다면 계획하고, 관심이 있다면 시장을 탐색하세요.")
     goal_col, market_col = st.columns(2, gap="large")
     target = int(st.session_state.target_amount)
-    current = int(st.session_state.current_amount)
+    current = int(st.session_state.current_amount) + int(st.session_state.owned_asset_amount)
     progress = min(current / target, 1.0) if target else 0
     with goal_col:
         st.markdown(
@@ -853,7 +855,8 @@ def render_opportunity_list(ranked: pd.DataFrame) -> None:
     with deadline_col:
         deadline_filter = st.selectbox(
             "마감 범위",
-            ["진행 중 전체", "7일 이내", "14일 이내", "마감 포함"],
+            ["진행 중 전체", "7일 이내", "14일 이내", "최근 마감 포함"],
+            index=3,
             key="opportunity_deadline_filter",
         )
     with sort_col:
@@ -869,7 +872,7 @@ def render_opportunity_list(ranked: pd.DataFrame) -> None:
         query=query,
         categories=selected_categories,
         sort_by=sort_by,
-        include_closed=deadline_filter == "마감 포함",
+        include_closed=deadline_filter == "최근 마감 포함",
         deadline_within_days=deadline_days,
     )
     eligible = filtered[filtered["eligible"]]
@@ -1033,14 +1036,17 @@ def render_goal_plan(ranked: pd.DataFrame, opportunities: pd.DataFrame, savings:
         if not added.empty:
             st.success(f"‘{clean_title(added.iloc[0]['title'])}’을 목표계획에 담았습니다.")
 
-    with st.expander("목표 금액과 기간 수정", expanded=True):
-        c1, c2, c3 = st.columns(3)
+    with st.expander("목표 금액과 현재 자산 수정", expanded=True):
+        c1, c2, c3, c4 = st.columns(4)
         with c1:
             st.number_input("목표 금액", min_value=100_000, step=100_000, key="target_amount")
         with c2:
-            st.number_input("현재 보유 금액", min_value=0, step=50_000, key="current_amount")
+            st.number_input("현재 현금·예금", min_value=0, step=50_000, key="current_amount")
         with c3:
+            st.number_input("보유 대체자산 평가액", min_value=0, step=50_000, key="owned_asset_amount")
+        with c4:
             st.number_input("남은 기간(개월)", min_value=1, max_value=60, key="remaining_months")
+        st.caption("카드·레고처럼 실제로 보유한 자산은 지금 처분할 때 받을 수 있다고 판단한 금액만 입력하세요.")
 
     selected_ids = {str(value) for value in st.session_state.goal_opportunities}
     selected_ranked = ranked[ranked["id"].astype(str).isin(selected_ids)]
@@ -1135,10 +1141,13 @@ def render_goal_plan(ranked: pd.DataFrame, opportunities: pd.DataFrame, savings:
         if estimate_notes:
             st.info(" · ".join(estimate_notes))
 
+    liquid_amount = int(st.session_state.current_amount)
+    owned_asset_amount = int(st.session_state.owned_asset_amount)
+    current_total = liquid_amount + owned_asset_amount
     plan = calculate_goal_plan(
         selected,
         target_amount=int(st.session_state.target_amount),
-        current_amount=int(st.session_state.current_amount),
+        current_amount=current_total,
         remaining_months=int(st.session_state.remaining_months),
     )
     contribution = plan.current_amount + plan.expected_min
@@ -1153,7 +1162,7 @@ def render_goal_plan(ranked: pd.DataFrame, opportunities: pd.DataFrame, savings:
             <div class="soft-card">
               <div class="label">목표까지 남은 금액</div>
               <div class="goal-total">{format_money(plan.base_gap)}</div>
-              <div class="goal-sub">현재 금액과 비경쟁형 기회의 최소 금액을 반영했습니다.</div>
+              <div class="goal-sub">현금·예금, 보유 대체자산과 비경쟁형 기회의 최소 금액을 반영했습니다.</div>
               <div class="progress-track"><div class="progress-fill" style="width:{progress*100:.0f}%"></div></div>
               <div class="progress-meta"><span>{progress*100:.0f}% 마련 가능</span><span>{format_money(plan.target_amount)}</span></div>
             </div>
@@ -1172,13 +1181,21 @@ def render_goal_plan(ranked: pd.DataFrame, opportunities: pd.DataFrame, savings:
             unsafe_allow_html=True,
         )
 
+    if plan.base_gap == 0:
+        st.success("현재 자산과 선택한 경제기회만으로 목표를 채울 수 있어요. 추가 근로나 저축은 필수가 아닙니다.")
+    else:
+        st.info(
+            f"목표까지 {format_money(plan.base_gap)}이 더 필요해요. "
+            f"남은 {plan.remaining_months}개월 동안 월 {format_money(plan.monthly_required)}씩 마련하면 됩니다."
+        )
+
     st.markdown(
         f"""
         <div class="scenario-grid">
           <div class="scenario-card">
             <div class="label">경제기회 없이 저축</div>
             <div class="amount">월 {format_money(scenarios.baseline_monthly)}</div>
-            <div class="desc">현재 보유 금액만 반영한 출발점</div>
+            <div class="desc">현금·예금과 보유 대체자산을 반영한 출발점</div>
           </div>
           <div class="scenario-card active">
             <div class="label">선택한 기회 반영</div>
@@ -1201,7 +1218,7 @@ def render_goal_plan(ranked: pd.DataFrame, opportunities: pd.DataFrame, savings:
     st.markdown(
         f"""
         <div class="path-grid">
-          <div class="path-step"><span>1 · 지금 가진 돈</span><b>{format_money(plan.current_amount)}</b><small>목표를 시작하는 기준 금액</small></div>
+          <div class="path-step"><span>1 · 지금 가진 자산</span><b>{format_money(plan.current_amount)}</b><small>현금·예금 {format_money(liquid_amount)} + 대체자산 {format_money(owned_asset_amount)}</small></div>
           <div class="path-step"><span>2 · 선택한 경제기회</span><b>최소 {format_money(plan.expected_min)}</b><small>조건 충족·선발 시 받을 수 있는 비경쟁형 혜택</small></div>
           <div class="path-step"><span>3 · 남은 기간 저축</span><b>{format_money(plan.monthly_required)} × {plan.remaining_months}개월</b><small>목표 부족분을 기간으로 나눈 월 적립액</small></div>
           <div class="path-step"><span>4 · 예상 도달 금액</span><b>{format_money(planned_total)}</b><small>경쟁형 상금은 포함하지 않은 기본 경로</small></div>

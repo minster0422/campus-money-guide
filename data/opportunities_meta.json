@@ -1,8 +1,9 @@
 {
   "source_type": "official_school_notices",
   "school": "순천향대학교",
-  "fetched_at": "2026-11-19T12:35+09:00",
-  "count": 8,
+  "fetched_at": "2026-12-02T00:45+09:00",
+  "count": 13,
+  "closed_grace_days": 14,
   "sources": [
     {
       "name": "장학공지",
