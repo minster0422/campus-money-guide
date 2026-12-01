@@ -1,0 +1,7 @@
+id,item,card_number,rarity,edition,tcgdex_lang,tcgdex_id,image_path,saved_value,currency,price_basis,as_of,source_name,source_url
+m2a-210-n-zekrom,N의 제크로무,M2a 210/193,AR,일본판,ja,M2a-210,assets/card_scan/m2a-210-n-zekrom.jpg,4.68,EUR,Cardmarket 평균 거래가,2026-11-28,TCGdex,https://api.tcgdex.net/v2/ja/cards/M2a-210
+mep-037-bulbasaur,이상해씨 (프로모),MEP 037,Promo,영문판,en,mep-037,assets/card_scan/mep-037-bulbasaur.jpg,23.97,EUR,Cardmarket 평균 거래가,2026-11-28,TCGdex,https://api.tcgdex.net/v2/en/cards/mep-037
+m2a-240-mega-gengar-ex,메가팬텀 ex,M2a 240/193,SAR,일본판,ja,M2a-240,assets/card_scan/m2a-240-mega-gengar-ex.jpg,266.40,EUR,Cardmarket 평균 거래가,2026-11-28,TCGdex,https://api.tcgdex.net/v2/ja/cards/M2a-240
+mew-166-bulbasaur,이상해씨 (151),MEW 166/165,Illustration Rare,영문판,en,sv03.5-166,assets/card_scan/mew-166-bulbasaur.jpg,63.35,EUR,Cardmarket 평균 거래가,2026-11-28,TCGdex,https://api.tcgdex.net/v2/en/cards/sv03.5-166
+m6a-129-mew-ex,뮤 ex,M6a 129/103,SAR,일본판,ja,M6a-129,assets/card_scan/m6a-129-mew-ex.jpg,26.92,EUR,Cardmarket 평균 거래가,2026-11-28,TCGdex,https://api.tcgdex.net/v2/ja/cards/M6a-129
+m6-084-groudon,그란돈,M6 084/076,AR,일본판,ja,M6-084,assets/card_scan/m6-084-groudon.jpg,8.45,EUR,Cardmarket 평균 거래가,2026-11-28,TCGdex,https://api.tcgdex.net/v2/ja/cards/M6-084
