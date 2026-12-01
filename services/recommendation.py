@@ -1,11 +1,13 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
 
 ALL_VALUE = "전체"
+KST = ZoneInfo("Asia/Seoul")
 
 
 def _split_values(raw: object) -> set[str]:
@@ -26,7 +28,7 @@ def rank_opportunities(
 ) -> pd.DataFrame:
     """Return opportunities ranked by a transparent, rule-based match score."""
     interests = interests or []
-    as_of = as_of or date.today()
+    as_of = as_of or datetime.now(KST).date()
     ranked: list[dict[str, object]] = []
 
     for _, row in opportunities.iterrows():

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Iterable
 from urllib.parse import urljoin
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import requests
@@ -13,6 +14,7 @@ from bs4 import BeautifulSoup
 
 
 BASE_URL = "https://home.sch.ac.kr"
+KST = ZoneInfo("Asia/Seoul")
 
 
 @dataclass(frozen=True)
@@ -385,7 +387,7 @@ def fetch_opportunities(
     timeout: int = 20,
     session: requests.Session | None = None,
 ) -> tuple[pd.DataFrame, dict[str, object]]:
-    today = today or date.today()
+    today = today or datetime.now(KST).date()
     client = session or requests.Session()
     client.headers.update({"User-Agent": "CampusMoneyGuide/1.0 (student project)"})
     raw_records: list[dict[str, object]] = []
@@ -434,7 +436,7 @@ def fetch_opportunities(
     meta = {
         "source_type": "official_school_notices",
         "school": "순천향대학교",
-        "fetched_at": datetime.now().astimezone().isoformat(timespec="minutes"),
+        "fetched_at": datetime.now(KST).isoformat(timespec="minutes"),
         "count": int(len(frame)),
         "closed_grace_days": int(closed_grace_days),
         "sources": [{"name": board.name, "url": board.url} for board in BOARDS],

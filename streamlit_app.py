@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import base64
 import json
-from datetime import date
+from datetime import datetime
 from html import escape
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import cv2
 import numpy as np
@@ -27,6 +28,7 @@ from services.recommendation import filter_opportunities, rank_opportunities, re
 
 ROOT = Path(__file__).parent
 DATA_DIR = ROOT / "data"
+KST = ZoneInfo("Asia/Seoul")
 
 
 def image_data_uri(path: Path, mime_type: str) -> str:
@@ -434,7 +436,7 @@ def deadline_label(value: object) -> str:
     if pd.isna(value):
         return "마감일 원문 확인"
     deadline = pd.Timestamp(value).date()
-    days = (deadline - date.today()).days
+    days = (deadline - datetime.now(KST).date()).days
     if days == 0:
         return "오늘 마감"
     if days > 0:
@@ -1585,7 +1587,7 @@ footer_meta = load_opportunity_meta()
 footer_source = (
     f"{footer_meta.get('school', '학교')} 공식 공고 기반"
     if footer_meta.get("source_type") == "official_school_notices"
-    else f"데모 기준일 {date.today().isoformat()}"
+    else f"데모 기준일 {datetime.now(KST).date().isoformat()}"
 )
 st.markdown(
     f'<div class="footer-note">자꾸 · 대학생 맞춤 자산 다이어리 · {escape(footer_source)} · 원문과 최신 조건을 반드시 확인하세요.</div>',
