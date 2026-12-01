@@ -6,6 +6,8 @@ from datetime import date
 from html import escape
 from pathlib import Path
 
+import cv2
+import numpy as np
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
@@ -17,6 +19,8 @@ from services.calculator import (
     compare_goal_scenarios,
     format_money,
 )
+from services.card_price import fetch_card_price, saved_price
+from services.card_vision import CardMatcher
 from services.market import build_reference_history, market_snapshot_summary
 from services.recommendation import filter_opportunities, rank_opportunities, recommend_savings
 
@@ -305,6 +309,25 @@ def load_data() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     return opportunities, savings, alternatives
 
 
+@st.cache_data(ttl=300)
+def load_scan_cards() -> pd.DataFrame:
+    return pd.read_csv(DATA_DIR / "card_scan_cards.csv")
+
+
+@st.cache_resource
+def load_card_matcher(card_ids: tuple[str, ...]) -> CardMatcher:
+    cards = load_scan_cards().set_index("id")
+    matcher = CardMatcher()
+    for card_id in card_ids:
+        matcher.add(card_id, cv2.imread(str(ROOT / cards.loc[card_id, "image_path"]), cv2.IMREAD_COLOR))
+    return matcher
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def live_card_price(lang: str, card_id: str):
+    return fetch_card_price(lang, card_id)
+
+
 @st.cache_data
 def load_opportunity_meta() -> dict[str, object]:
     path = DATA_DIR / "opportunities_meta.json"
@@ -363,6 +386,8 @@ def format_asset_value(value: object, currency: object) -> str:
     unit = str(currency)
     if unit == "USD":
         return f"${amount:,.0f}"
+    if unit == "EUR":
+        return f"€{amount:,.2f}"
     if unit == "INDEX":
         return f"{amount:,.1f} pt"
     return format_money(amount)
@@ -1313,6 +1338,9 @@ def render_asset_list(alternatives: pd.DataFrame) -> None:
                     )
                     st.button("카드 상세", key=f"asset-card-{asset_id}", width="stretch", on_click=open_asset, args=(asset_id,))
 
+    if category in ("전체", "TCG"):
+        render_card_scan()
+
     row_view = view[view["category"] != "TCG"]
     if not row_view.empty:
         render_section_head(
@@ -1357,6 +1385,54 @@ def render_asset_list(alternatives: pd.DataFrame) -> None:
         with action:
             st.button("자세히", key=f"asset-open-{asset_id}", width="stretch", on_click=open_asset, args=(asset_id,))
         st.markdown('<div class="row-divider"></div>', unsafe_allow_html=True)
+
+
+def render_card_scan() -> None:
+    cards = load_scan_cards()
+    render_section_head(
+        "PHOTO SCAN",
+        "사진으로 카드 시세 찾기",
+        f"등록된 카드 {len(cards)}장을 사진으로 알아보고 TCGdex에서 오늘 시세(유럽 Cardmarket 기준)를 불러옵니다. 처음 보는 카드는 «못 찾음»으로 답합니다.",
+    )
+    source = st.radio("사진 고르기", ["사진 올리기", "카메라로 찍기"], horizontal=True, label_visibility="collapsed", key="scan_source")
+    if source == "카메라로 찍기":
+        upload = st.camera_input("카드가 화면에 크게, 빛 반사 없이 나오게 찍어 주세요", key="scan_camera")
+    else:
+        upload = st.file_uploader("카드 사진", type=["jpg", "jpeg", "png", "webp"], key="scan_upload")
+    if upload is None:
+        st.caption("등록된 카드: " + " · ".join(cards["item"]))
+        return
+
+    photo = cv2.imdecode(np.frombuffer(upload.getvalue(), np.uint8), cv2.IMREAD_COLOR)
+    if photo is None:
+        st.warning("사진을 읽지 못했어요. jpg나 png 사진으로 다시 올려 주세요.")
+        return
+    matcher = load_card_matcher(tuple(cards["id"]))
+    result = matcher.identify(photo)
+    shot, matched, info = st.columns([1, .8, 1.2], gap="medium", vertical_alignment="center")
+    shot.image(cv2.cvtColor(photo, cv2.COLOR_BGR2RGB), caption="올린 사진", width="stretch")
+    if result.card_id is None:
+        info.warning("등록된 카드를 찾지 못했어요. 카드가 크게, 빛 반사 없이 나오게 다시 찍어 주세요.")
+    else:
+        card = cards.set_index("id").loc[result.card_id]
+        price = live_card_price(str(card["tcgdex_lang"]), str(card["tcgdex_id"])) or saved_price(card.to_dict())
+        freshness = "TCGdex 실시간 조회" if price.live else "저장값 · 실시간 조회 실패"
+        matched.image(str(ROOT / card["image_path"]), caption="찾은 카드", width="stretch")
+        with info:
+            st.markdown(
+                f'<div class="tcg-card-kicker">{escape(str(card["edition"]))} · {escape(str(card["card_number"]))} · {escape(str(card["rarity"]))}</div>'
+                f'<div class="tcg-card-name">{escape(str(card["item"]))}</div>'
+                f'<div class="tcg-card-price">{format_asset_value(price.value, price.currency)}</div>'
+                f'<div class="tcg-card-meta">{escape(price.basis)} · {escape(price.as_of)} 기준 · {escape(freshness)}</div>',
+                unsafe_allow_html=True,
+            )
+    with st.expander("판단 근거"):
+        st.caption(
+            f"가장 잘 맞은 카드의 일치점 {result.inliers}개 · 2위 {result.runner_up}개 "
+            f"(기준: {matcher.min_inliers}개 이상이면서 2위의 {matcher.min_margin:g}배 이상)"
+        )
+        scores = pd.Series(result.scores, name="일치점").rename(index=cards.set_index("id")["item"])
+        st.dataframe(scores.sort_values(ascending=False), width="stretch")
 
 
 def render_asset_detail(alternatives: pd.DataFrame) -> None:
