@@ -1,0 +1,6 @@
+[
+ {"id":"kakao-safe","name":"세이프박스","provider":"카카오뱅크","sector":"1금융권","tiers":[[100000000,1.8]],"limit":100000000,"as_of":"2026-12-03 조회","conditions":"연결 입출금통장 필요, 최대 1억원 보관 (한도 증액 조건 확인)","url":"https://www.kakaobank.com/products/safeboxes"},
+ {"id":"kbank-plus","name":"플러스박스","provider":"케이뱅크","sector":"1금융권","tiers":[[50000000,1.81],[null,2.2]],"limit":null,"as_of":"2026-12-01 금리 기준","conditions":"연결계좌 필요. 5천만원 초과분에 2.20% 적용. 결제계좌로 직접 사용 불가.","url":"https://www.kbanknow.com/web/product/deposit/plusbox?ib20_cur_wgt=CMMCOM1000000202V"},
+ {"id":"ok-flex","name":"OK파킹플렉스통장","provider":"OK저축은행","sector":"2금융권","tiers":[[5000000,3.01],[300000000,2.4],[null,1.5]],"limit":null,"as_of":"2025-07-09 적용, 2026-12-03 조회","conditions":"OK저축은행 보통예금 미보유 개인, 1인 1계좌. 별도 우대 없음.","url":"https://www.oksavingsbank.com/product/withdraw/parking.jsp"},
+ {"id":"ok-small","name":"OK짠테크통장Ⅱ","provider":"OK저축은행","sector":"2금융권","tiers":[[500000,5.0],[5000000,0.8],[50000000,0.1],[null,1.0]],"limit":null,"as_of":"2025-11-03 적용, 2026-12-03 조회","conditions":"OK저축은행 보통예금 미보유 개인, 1인 1계좌. 4대페이/카드 결제계좌 등록 +1.8%p, 마케팅 동의 +0.2%p는 5천만원 이하분에 한함. 계산은 기본금리만.","url":"https://m.oksavingsbank.com/product/withdraw/free.jsp"}
+]

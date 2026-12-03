@@ -20,6 +20,7 @@ from services.calculator import (
     compare_goal_scenarios,
     format_money,
 )
+from services.finance_page import render_finance
 from services.card_price import fetch_card_price, saved_price
 from services.card_vision import CardMatcher
 from services.market import build_reference_history, market_snapshot_summary
@@ -36,11 +37,12 @@ def image_data_uri(path: Path, mime_type: str) -> str:
     return f"data:{mime_type};base64,{encoded}"
 
 
-NAV_ITEMS = ["홈", "경제기회", "목표계획", "대체자산", "관심목록"]
+NAV_ITEMS = ["홈", "경제기회", "목표계획", "체크카드", "대체자산", "관심목록"]
 NAV_LABELS = {
     "홈": "홈",
     "경제기회": "자꾸찾아",
     "목표계획": "자꾸모아",
+    "체크카드": "자꾸아껴",
     "대체자산": "자꾸봐",
     "관심목록": "자꾸담아",
 }
@@ -829,6 +831,7 @@ def render_home(ranked: pd.DataFrame, alternatives: pd.DataFrame) -> None:
         )
         st.button("자꾸봐 둘러보기", key="home-market", width="stretch", on_click=go_to, args=("대체자산",))
 
+    st.button("자꾸아껴 · 맞춤 금융상품 찾기", key="home-check-cards", width="stretch", on_click=go_to, args=("체크카드",))
     render_kku_story()
 
 
@@ -1568,6 +1571,8 @@ elif page == "경제기회":
         render_opportunity_list(ranked)
 elif page == "목표계획":
     render_goal_plan(ranked, opportunities, savings)
+elif page == "체크카드":
+    render_finance(DATA_DIR)
 elif page == "대체자산":
     if st.session_state.asset_detail:
         render_asset_detail(alternatives)
