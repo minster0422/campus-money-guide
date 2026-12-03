@@ -93,7 +93,7 @@ python scripts/fetch_sch_notices.py
 ## 자꾸아껴 · 체크카드 비교 (추가)
 
 상단 메뉴 `자꾸아껴` 또는 홈의 체크카드 버튼으로 진입합니다.
-- `data/check_cards.json`: 발급사 5곳, 카드 6종, 가맹점별 혜택 규칙과 공식 출처. 저축은행 2종은 과거 공시 후보이며 신규 발급 가능 여부 미확인.
+- `data/check_cards.json`: 발급사 5곳, 카드 7종, 가맹점별 혜택 규칙과 공식 출처. 저축은행 2종은 과거 공시 후보이며 신규 발급 가능 여부 미확인.
 - `services/check_cards.py`: 검색/복합 필터, 단일 혜택 예상액 계산 (전월 인정실적, 건당 금액, 횟수, 월 한도).
 - `services/check_card_page.py`: Streamlit 검색·결과 및 월/연 예상액 화면.
 - `tests/test_check_cards.py`: 검색과 계산 경계조건 테스트.

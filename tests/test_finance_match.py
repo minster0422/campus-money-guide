@@ -7,7 +7,7 @@ class FinanceMatchTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cards=load_check_cards(DATA/'check_cards.json')
-        cls.parking={p['id']:p for p in json.loads((DATA/'parking_accounts.json').read_text())}
+        cls.parking={p['id']:p for p in json.loads((DATA/'parking_accounts.json').read_text(encoding='utf-8'))}
     def test_parking_tiers(self):
         self.assertAlmostEqual(annual_parking(self.parking['ok-small'],1000000),29000)
         self.assertAlmostEqual(annual_parking(self.parking['ok-flex'],6000000),174500)
