@@ -84,7 +84,7 @@ def render_finance(data_dir:Path):
     if not data.empty:
         data['비중']=data['소비액']/pf['total']
         a,b=st.columns([1,1])
-        a.altair_chart(alt.Chart(data).mark_arc(innerRadius=55).encode(theta='소비액:Q',color='업종:N',tooltip=['업종',alt.Tooltip('소비액:Q',format=','),alt.Tooltip('비중:Q',format='.1%')]),use_container_width=True)
+        a.altair_chart(alt.Chart(data).mark_arc(innerRadius=55).encode(theta='소비액:Q',color='업종:N',tooltip=['업종',alt.Tooltip('소비액:Q',format=','),alt.Tooltip('비중:Q',format='.1%')]),width='stretch')
         b.metric('나의 소비 유형',pf['type']);b.dataframe(data.assign(비중=data['비중'].map(lambda x:f'{x:.1%}')),hide_index=True,width='stretch')
         st.caption('우선 탐색할 혜택: '+ ' · '.join(f'{k} {share:.1%}' for k,_,share in pf['top'][:3]))
         with st.expander('내 소비 상위 업종에 해당하는 카드 먼저 보기',expanded=True):
