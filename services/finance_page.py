@@ -5,6 +5,7 @@ import streamlit as st
 from services.check_cards import load_check_cards
 from services.check_card_page import render_check_cards
 from services.finance_fit import annual_parking,budget,rank_cards,related_cards,profile,report,saving_interest,TAX
+from services.time_pay import MIN_WAGE_2026,format_days,format_work_time,share_of_income,work_time_for_price
 import altair as alt
 
 CATS={'대중교통':6,'카페':4,'편의점':3,'외식':6,'배달':6,'온라인 쇼핑':5,'기타':10,'뷰티':0,'OTT·구독':0,'통신':0,'게임·앱':0,'문화':0,'영화':0,'레저':0,'마트':0,'교육':0}
@@ -104,7 +105,23 @@ def render_finance(data_dir:Path):
     if plan['surplus']<0: st.warning('현재 소득보다 지출이 큽니다. 적금 가입보다 생활비 부족 해소가 우선입니다. 파킹통장 이자는 현금을 인출하지 않는 별도 가정입니다.')
     elif plan['gap']: st.info(f"비상금이 부족해 우선 월 {won(plan['monthly_reserve'])}까지 비상금에 배정하는 방식입니다. 적금은 비상금 확보 이후 비교하세요.")
     else: st.success('설정한 비상금 목표를 충족했습니다. 남는 월 소득 범위에서 적금을 비교할 수 있습니다.')
-    st.subheader('03. 나에게 맞는 상품 먼저 보기')
+    st.subheader('03. 사기 전에 알바 시간으로 보기 · TIME PAY')
+    st.caption('사고 싶은 물건값을 내 시급으로 나눠, 몇 시간 일해야 살 수 있는지 보여 줍니다.')
+    with st.container(border=True):
+        a,b=st.columns(2)
+        item_price=a.number_input('사고 싶은 물건 가격 (원)',0,100_000_000,159_000,step=1_000,key='tp_price')
+        wage=b.number_input('내 시급 (원)',0,1_000_000,MIN_WAGE_2026,step=10,key='tp_wage')
+        work=work_time_for_price(item_price,wage)
+        if work is None: st.info('물건 가격과 시급을 입력하면 일해야 하는 시간으로 바꿔 보여 줍니다.')
+        else:
+            a,b,c,d=st.columns(4)
+            a.metric('일해야 하는 시간',format_work_time(work))
+            b.metric('하루 5시간씩 일하면',format_days(work.days_at_5h))
+            c.metric('하루 8시간씩 일하면',format_days(work.days_at_8h))
+            share=share_of_income(item_price,income)
+            d.metric('한 달 수입 중',f'{share:.0f}%' if share is not None else '수입 입력 필요')
+        st.caption(f'기본 시급은 2026년 최저임금 {MIN_WAGE_2026:,}원입니다. 세금·주휴수당은 빼고 단순하게 계산합니다. 한 달 수입은 01에서 입력한 월 평균 수입입니다.')
+    st.subheader('04. 나에게 맞는 상품 먼저 보기')
     results=rank_cards(cards,spending,eligible,prev,weekend,general,confirmed,transit,benefit_kind)
     ranked=[r for r in results if r['cash'] is not None and r['cash']>0]
     p_results=[]
@@ -160,7 +177,7 @@ def render_finance(data_dir:Path):
         for s,v in s_results: st.write(f"{s['provider']} {s['name']} · 기본 연 {s['base_rate']:g}% · 12개월 세후 {won(v)}")
     for r in results:
         if r['points'] is not None: st.caption(f"{r['card']['name']}: 월 {r['points']:,}P / 연 {r['points']*12:,}P (현금 비교 제외)")
-    st.subheader('04. 12개월 예상 혜택 리포트')
+    st.subheader('05. 12개월 예상 혜택 리포트')
     cv=ranked[0]['cash'] if ranked else 0; pv=p_results[0][1] if p_results else 0; sv=s_results[0][1] if s_results else 0
     # Parking uses only starting cash; savings use future income, no double-counting.
     hist=pd.DataFrame(report(cv,pv,sv)).set_index('개월')
@@ -169,7 +186,7 @@ def render_finance(data_dir:Path):
     st.dataframe(hist.reset_index(),hide_index=True,width='stretch')
     st.download_button('월별 분석 CSV',hist.to_csv().encode('utf-8-sig'),'jakku_finance_12months.csv','text/csv')
     st.caption('카드 혜택·실적과 파킹 잔액·금리 12개월 유지 가정(조건부 상품 포함 시 연 환산은 가정값). 파킹은 기존 현금, 적금은 향후 소득으로 분리. 적금 이자는 만기에만 표시. 일반과세 15.4%, 단리, 원 단위 반올림. 카드 할인은 소비 절약액이지 투자수익이 아닙니다. 미산정 항목은 합계 제외.')
-    st.subheader('05. 다른 금융상품도 찾아보기')
+    st.subheader('06. 다른 금융상품도 찾아보기')
     tabs=st.tabs(['체크카드 전체','파킹통장 전체','적금 전체'])
     with tabs[0]: render_check_cards(data_dir)
     with tabs[1]:
